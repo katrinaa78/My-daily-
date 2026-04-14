@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katarina's Life OS ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-soft: #ffb7b2;
+            --secondary-soft: #e2f0cb;
+            --accent-soft: #c7ceea;
+            --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --text-dark: #4a4a4a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background: linear-gradient(135deg, #ffdde1 0%, #ee9ca7 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 30px 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        header { text-align: center; margin-bottom: 25px; }
+        header h1 { font-size: 1.5rem; font-weight: 700; color: #d88c9a; }
+        header p { font-size: 0.85rem; color: #888; }
+
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab-btn {
+            flex: 1; padding: 10px; border: none; border-radius: 15px; cursor: pointer;
+            font-weight: 600; font-size: 0.9rem; transition: all 0.3s ease;
+            background: rgba(255,255,255, 0.5); color: var(--text-dark);
+        }
+        .tab-btn.active { background: white; box-shadow: 0 4px 10px rgba(0,0,0,0.05); color: #d88c9a; }
+
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .input-group { margin-bottom: 15px; display: flex; gap: 10px; }
+        input {
+            width: 100%; padding: 12px 15px; border: none; border-radius: 15px;
+            background: rgba(255,255,255, 0.8); outline: none; font-size: 0.9rem;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.02);
+        }
+        button.add-btn {
+            background: #d88c9a; color: white; border: none; border-radius: 15px;
+            padding: 0 20px; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        button.add-btn:hover { background: #c57685; transform: scale(1.05); }
+
+        .list-container { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+        .list-item {
+            background: white; padding: 15px; border-radius: 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+        .item-info { display: flex; flex-direction: column; }
+        .item-title { font-weight: 600; font-size: 0.95rem; }
+        .item-subtitle { font-size: 0.75rem; color: #888; }
+        
+        .delete-btn { background: #ffb7b2; color: white; border: none; border-radius: 10px; padding: 5px 10px; cursor: pointer; font-size: 0.8rem; }
+
+        /* Tracker khusus */
+        .dashboard-card {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 20px; padding: 20px; text-align: center; margin-bottom: 20px;
+            color: #555; font-weight: bold;
+        }
+        .dashboard-card h2 { font-size: 1.8rem; margin-top: 5px; color: #d88c9a; }
+        .healing-meter { width: 100%; background: rgba(255,255,255,0.5); border-radius: 10px; height: 10px; margin-top: 10px; overflow: hidden; }
+        .healing-fill { height: 100%; background: #d88c9a; width: 0%; transition: width 0.5s ease; }
+        .motivational-text { font-size: 0.75rem; margin-top: 5px; color: #666; }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>Hi, Katarina! 💅✨</h1>
+        <p>Main Character Energy Only.</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('quests')">Daily Quests 🗓️</button>
+        <button class="tab-btn" onclick="switchTab('money')">Financial Damage 💸</button>
+    </div>
+
+    <div id="quests" class="section active">
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Mau ngapain hari ini? (e.g. Me Time)">
+            <input type="time" id="timeInput">
+        </div>
+        <button class="add-btn" style="width:100%; padding:12px;" onclick="addTask()">+ Add Quest</button>
+        
+        <div class="list-container" id="taskList">
+            </div>
+    </div>
+
+    <div id="money" class="section">
+        <div class="dashboard-card">
+            <p>Total Pengeluaran Bulan Ini</p>
+            <h2 id="totalExpense">Rp 0</h2>
+            <div class="healing-meter"><div class="healing-fill" id="healingFill"></div></div>
+            <p class="motivational-text" id="motivationText">Aman bestie, budget healing masih panjang! 🏖️</p>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="expenseInput" placeholder="Beli apa? (e.g. Kopi aesthetic)">
+            <input type="number" id="amountInput" placeholder="Rp Nominal">
+        </div>
+        <button class="add-btn" style="width:100%; padding:12px;" onclick="addExpense()">+ Catat Damage</button>
+
+        <div class="list-container" id="expenseList">
+            </div>
+    </div>
+</div>
+
+<script>
+    // Fitur Tab Navigation
+    function switchTab(tabId) {
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    // Format Rupiah
+    const formatRupiah = (angka) => {
+        return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+    }
+
+    // --- FITUR DAILY QUESTS (JADWAL) ---
+    let tasks = JSON.parse(localStorage.getItem('katarina_tasks')) || [];
+
+    function renderTasks() {
+        const list = document.getElementById('taskList');
+        list.innerHTML = '';
+        if(tasks.length === 0) list.innerHTML = '<p style="text-align:center; font-size:0.8rem; color:#888;">Belum ada jadwal. Waktunya rebahan? 🛏️</p>';
+        
+        tasks.forEach((task, index) => {
+            list.innerHTML += `
+                <div class="list-item">
+                    <div class="item-info">
+                        <span class="item-title">✨ ${task.name}</span>
+                        <span class="item-subtitle">⏰ ${task.time || 'Kapan aja bebas'}</span>
+                    </div>
+                    <button class="delete-btn" onclick="deleteTask(${index})">Done ✅</button>
+                </div>
+            `;
+        });
+        localStorage.setItem('katarina_tasks', JSON.stringify(tasks));
+    }
+
+    function addTask() {
+        const name = document.getElementById('taskInput').value;
+        const time = document.getElementById('timeInput').value;
+        if (!name) return alert('Isi dulu dong mau ngapain bestie! 🙄');
+        
+        tasks.push({ name, time });
+        document.getElementById('taskInput').value = '';
+        document.getElementById('timeInput').value = '';
+        renderTasks();
+    }
+
+    function deleteTask(index) {
+        tasks.splice(index, 1);
+        renderTasks();
+    }
+
+    // --- FITUR FINANCIAL DAMAGE (PENGELUARAN) ---
+    let expenses = JSON.parse(localStorage.getItem('katarina_expenses')) || [];
+    const MAX_BUDGET = 3000000; // Contoh limit: 3 Juta
+
+    function renderExpenses() {
+        const list = document.getElementById('expenseList');
+        let total = 0;
+        list.innerHTML = '';
+        
+        if(expenses.length === 0) list.innerHTML = '<p style="text-align:center; font-size:0.8rem; color:#888;">Dompet masih aman sentosa 💅</p>';
+
+        expenses.forEach((exp, index) => {
+            total += parseInt(exp.amount);
+            list.innerHTML += `
+                <div class="list-item">
+                    <div class="item-info">
+                        <span class="item-title">💸 ${exp.name}</span>
+                        <span class="item-subtitle">${formatRupiah(exp.amount)}</span>
+                    </div>
+                    <button class="delete-btn" onclick="deleteExpense(${index})">X</button>
+                </div>
+            `;
+        });
+
+        // Update Dashboard Tracker
+        document.getElementById('totalExpense').innerText = formatRupiah(total);
+        
+        // Gamifikasi Healing Meter
+        let percentage = (total / MAX_BUDGET) * 100;
+        if(percentage > 100) percentage = 100;
+        document.getElementById('healingFill').style.width = percentage + '%';
+
+        const motivation = document.getElementById('motivationText');
+        if (total === 0) motivation.innerText = "Aman bestie, siap ditabung! 🏦";
+        else if (percentage < 50) motivation.innerText = "Slay! Masih jauh dari kata bokek 💅";
+        else if (percentage < 80) motivation.innerText = "Awas! Rem dikit belanjanya bestie 👀";
+        else motivation.innerText = "WARNING! Kurang-kurangin checkout Shopee/Tiktok 😭🆘";
+
+        localStorage.setItem('katarina_expenses', JSON.stringify(expenses));
+    }
+
+    function addExpense() {
+        const name = document.getElementById('expenseInput').value;
+        const amount = document.getElementById('amountInput').value;
+        if (!name || !amount) return alert('Isi nominal dan barangnya dong! Masa ga ingat habis beli apa 🤔');
+        
+        expenses.push({ name, amount: parseInt(amount) });
+        document.getElementById('expenseInput').value = '';
+        document.getElementById('amountInput').value = '';
+        renderExpenses();
+    }
+
+    function deleteExpense(index) {
+        expenses.splice(index, 1);
+        renderExpenses();
+    }
+
+    // Inisialisasi saat web pertama dibuka
+    renderTasks();
+    renderExpenses();
+</script>
+
+</body>
+              </html>
